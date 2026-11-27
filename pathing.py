@@ -4,6 +4,7 @@ import random
 import heapq
 import math
 from collections import deque
+from heap_sort import MinHeap
 
 
 def _adjacency_graph(raw_graph):
@@ -234,17 +235,12 @@ def get_bfs_path():
 def _dijkstra_segment(graph, start, goal):
     """Helper to perform Dijkstra's search from start to goal"""
     
-    # Priority queue stores (distance, node)
-    pq = [(0, start)]
-
-    # Track shortest known distance to each node
+    pq = MinHeap([(0, start)])
     distances = {start: 0}
-    
-    # Track parent nodes to recontruct shortest path
     parents = {start: None}
 
-    while pq:
-        current_cost, node = heapq.heappop(pq)
+    while len(pq) > 0:
+        current_cost, node = pq.dequeue()
         if current_cost > distances[node]:
             continue
         if node == goal:
@@ -256,8 +252,7 @@ def _dijkstra_segment(graph, start, goal):
             if new_cost < distances.get(neighbor, float("inf")):
                 distances[neighbor] = new_cost
                 parents[neighbor] = node
-
-                heapq.heappush(pq, (new_cost, neighbor))
+                pq.insert((new_cost, neighbor))
 
     if goal not in distances:
         return []
@@ -270,7 +265,6 @@ def _dijkstra_segment(graph, start, goal):
         current = parents[current]
 
     path.reverse()
-
     return path
 
 
